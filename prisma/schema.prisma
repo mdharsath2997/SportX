@@ -1,0 +1,71 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql" url = env("DATABASE_URL") }
+
+enum Role { ATHLETE COACH ADMIN }
+enum TestType { SPRINT AGILITY JUMP SQUAT }
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         Role
+  createdAt    DateTime  @default(now())
+  athlete      Athlete?
+}
+
+model Athlete {
+  id          String       @id @default(cuid())
+  userId      String       @unique
+  age         Int
+  gender      String
+  heightCm    Float
+  weightKg    Float
+  location    String
+  experience  String
+  profileImage String?
+  user        User         @relation(fields: [userId], references: [id])
+  assessments Assessment[]
+}
+
+model Assessment {
+  id            String       @id @default(cuid())
+  athleteId     String
+  testType      TestType
+  videoUrl      String
+  overallScore  Int
+  status        String       @default("COMPLETED")
+  createdAt     DateTime     @default(now())
+  athlete       Athlete      @relation(fields: [athleteId], references: [id])
+  metrics       PerformanceMetrics?
+  recommendations SportRecommendation[]
+}
+
+model PerformanceMetrics {
+  id           String     @id @default(cuid())
+  assessmentId String     @unique
+  speed        Int
+  acceleration Int
+  agility      Int
+  balance      Int
+  reaction     Int
+  technique    Int
+  consistency  Int
+  assessment   Assessment @relation(fields: [assessmentId], references: [id])
+}
+
+model SportRecommendation {
+  id           String     @id @default(cuid())
+  assessmentId String
+  sport        String
+  confidence   Int
+  explanation  String
+  assessment   Assessment @relation(fields: [assessmentId], references: [id])
+}
+
+model Sport {
+  id          String @id @default(cuid())
+  name        String @unique
+  description String
+  icon        String
+}

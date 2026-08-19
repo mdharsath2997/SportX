@@ -1,0 +1,1 @@
+import { NextResponse } from "next/server"; export async function GET(){return NextResponse.json({ok:true,message:"Demo assessments are stored client-side in localStorage. Use the browser app for records."});} export async function POST(){return NextResponse.json({ok:false,error:"Use the assessment UI to create demo records."},{status:405});}
